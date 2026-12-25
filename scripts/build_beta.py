@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Package the immutable PLAY candidate into a separate same-origin GitHub Pages app."""
+import json,re,shutil,sys
+from pathlib import Path
+src=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
+for p in src.iterdir():
+ if p.name in {'.git','.github','tests','_site','bidding-engine.js','admin','diag','donnes_export'}or p.suffix=='.md':continue
+ dest=out/p.name
+ if p.is_dir():shutil.copytree(p,dest,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.md'))
+ elif p.is_file():shutil.copy2(p,dest)
+# Namespace all application storage access (including dynamic key enumeration).
+for name in ['app.js','session-storage.js','network-guard.js']:
+ p=out/name;s=p.read_text();s=re.sub(r'\blocalStorage\b','playBetaLocalStorage',s);s=re.sub(r'\bsessionStorage\b','playBetaSessionStorage',s)
+ if name=='app.js':
+  old="if (document.body.classList.contains('on-landing-screen') && ([PLAY_RECENT_ROOMS_KEY, HOST_GAME_STATE_INDEX_KEY].includes(event.key) || String(event.key||'').startsWith(HOST_ROOM_PREFIX) || String(event.key||'').startsWith(HOST_ROOM_META_PREFIX))) checkForResumableHostSession();"
+  new="const physicalKey = String(event.key || '');\n        if (!physicalKey.startsWith(PLAY_BETA_STORAGE_PREFIX)) return;\n        const betaKey = physicalKey.slice(PLAY_BETA_STORAGE_PREFIX.length);\n        if (document.body.classList.contains('on-landing-screen') && ([PLAY_RECENT_ROOMS_KEY, HOST_GAME_STATE_INDEX_KEY].includes(betaKey) || betaKey.startsWith(HOST_ROOM_PREFIX) || betaKey.startsWith(HOST_ROOM_META_PREFIX))) checkForResumableHostSession();"
+  assert s.count(old)==1;s=s.replace(old,new)
+ p.write_text(s)
+shutil.copy2(Path(__file__).parent/'beta-storage.js',out/'beta-storage.js')
+p=out/'index.html';s=p.read_text();old='<script defer src="bidding-rules.js"></script>';assert s.count(old)==1;s=s.replace(old,'<script defer src="beta-storage.js"></script>\n'+old)
+s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('<h1>Table d\'enchères</h1>', '<h1>PLAY BÊTA — Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Créez une nouvelle salle de test.</p>')
+p.write_text(s)
+p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v1-2be93755';",s,count=1);assert n==1
+s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
+# Never inspect/navigate other same-origin windows, even for an update.
+start=s.index('            // Rattrapage d\'une page');end=s.index('        })()',start);s=s[:start]+s[end:]
+s=s.replace('await caches.match(request);','await (await caches.open(CACHE_NAME)).match(request);').replace('await caches.match(request, { ignoreSearch: isSameOrigin });','await (await caches.open(CACHE_NAME)).match(request, { ignoreSearch: isSameOrigin });')
+p.write_text(s)
+assert "name.startsWith('play-beta-')" in s and 'clients.matchAll' not in s and 'client.navigate' not in s
+assert 'beta-storage.js' in (out/'index.html').read_text() and 'beta-storage.js' in s
+for name in ['app.js','session-storage.js','network-guard.js']:
+ assert not re.search(r'\b(?:localStorage|sessionStorage)\s*\.',(out/name).read_text()),name
+print('PLAY-beta package isolated: local/session storage prefix, scoped cache, no navigation of production clients')

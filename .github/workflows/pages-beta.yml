@@ -1,0 +1,58 @@
+name: Publier PLAY-beta isolé sur GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: play-beta-pages
+  cancel-in-progress: true
+jobs:
+  build:
+    if: github.repository == 'CapGui13/PLAY-beta'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Récupérer uniquement la révision bêta vérifiée de PLAY
+        uses: actions/checkout@v4
+        with:
+          repository: CapGui13/play
+          ref: 2be93755ca29df81e01bf485b263a8ba6fad7c07
+          path: source
+          persist-credentials: false
+      - name: Vérifier et isoler la version bêta
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C source rev-parse HEAD)" = 2be93755ca29df81e01bf485b263a8ba6fad7c07
+          node scripts/test_storage.cjs
+          python scripts/build_beta.py source _site
+          node --check _site/app.js
+          node --check _site/sw.js
+          node --check _site/beta-storage.js
+          TMP="$(mktemp -d)"
+          npm pack peerjs@1.5.4 --ignore-scripts --pack-destination "$TMP"
+          mkdir -p _site/vendor
+          tar -xOf "$TMP/peerjs-1.5.4.tgz" package/dist/peerjs.min.js >_site/vendor/peerjs.min.js
+          tar -xOf "$TMP/peerjs-1.5.4.tgz" package/LICENSE >_site/vendor/peerjs-LICENSE.txt
+          node source/tests/deploy-artifact-gate.js "$GITHUB_WORKSPACE/_site"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    if: github.repository == 'CapGui13/PLAY-beta'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publier uniquement PLAY-beta
+        id: deployment
+        uses: actions/deploy-pages@v4
