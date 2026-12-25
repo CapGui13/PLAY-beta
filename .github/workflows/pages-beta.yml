@@ -22,20 +22,24 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: beb72eaf7625ac8e241a46e5ca025a8f1b568726
+          ref: 1d5e80b7e0d5426622b38f1dd9222c0331e8fa12
           path: source
           persist-credentials: false
       - name: Vérifier et isoler la version bêta
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = beb72eaf7625ac8e241a46e5ca025a8f1b568726
+          test "$(git -C source rev-parse HEAD)" = 1d5e80b7e0d5426622b38f1dd9222c0331e8fa12
           node scripts/test_storage.cjs
           node source/tests/creole-server-adapter.mjs
           python scripts/build_beta.py source _site
           node --check _site/app.js
           node --check _site/sw.js
           node --check _site/creole/v1/server-adapter.mjs
+          node --check _site/creole/v1/asset-cache.mjs
+          node --check _site/creole/v1/cache-preload-worker.mjs
+          node --check _site/creole/v1/creole-worker.mjs
+          echo '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d  _site/creole/v1/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm' | sha256sum -c -
           node --check _site/beta-storage.js
           TMP="$(mktemp -d)"
           npm pack peerjs@1.5.4 --ignore-scripts --pack-destination "$TMP"
