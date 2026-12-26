@@ -2,10 +2,10 @@
 
 Bêta isolée de PLAY avec Creole (profil interne GIB-BBO), destinée aux essais live.
 
-Source immuable : [CapGui13/play, PR #8](https://github.com/CapGui13/play/pull/8), commit `e336b7f4829ce70736e63ef71ad0728045e30e50`. PLAY classique reste inchangé.
+Source immuable : [CapGui13/play, PR #12](https://github.com/CapGui13/play/pull/12), commit `4813f45ac8588f571b358a7635341b8137922338`. PLAY classique reste inchangé.
 
-- Creole automatique devient le défaut des nouvelles installations ; les choix explicites PONS, BRL, Creole local et serveur sont conservés.
-- Préchargement local (~65 Mio) en arrière-plan dès l'accueil, activé par défaut sur ordinateur et mobile. Le joueur peut le désactiver ; les connexions Save-Data / 2G n'initient pas de gros téléchargement. Cache IndexedDB vérifié et indépendant des caches PWA. Serveur Railway tant que le moteur local n'est pas prêt, puis calcul local à l'annonce robot suivante, même au milieu de la donne. Une requête serveur en cours n'est pas interrompue. Le mode serveur ne télécharge rien.
+- Creole automatique est le moteur par défaut ; seuls PONS, BRL-SL et Creole sont proposés dans le menu.
+- Préchargement local (~65 Mio) en arrière-plan dès l'accueil, activé par défaut sur ordinateur et mobile. Le joueur peut le désactiver ; les connexions Save-Data / 2G n'initient pas de gros téléchargement. Cache IndexedDB vérifié et indépendant des caches PWA. Serveur Railway tant que le moteur local n'est pas prêt, puis calcul local à l'annonce robot suivante, même au milieu de la donne. Une requête serveur en cours n'est pas interrompue. Le mode serveur explicite n’est plus proposé dans le menu normal.
 - Sessions et préférences locales isolées dans le namespace `PLAY-beta:v1:` ; cache PWA séparé, aucune suppression de caches de production ou navigation de leurs fenêtres.
 - Mode différé avec robots : PONS explicitement. Les salles Creole nécessitent un hôte live. Aucun changement backend ni modèle.
 - Tests Chromium sur l'interface empaquetée ; iPhone physique à valider.
@@ -15,3 +15,5 @@ Source immuable : [CapGui13/play, PR #8](https://github.com/CapGui13/play/pull/8
 Interface : un seul choix Creole ; préférences techniques uniquement dans le diagnostic explicitement ouvert ; fermeture du diagnostic par croix ou Échap. Le choix de backend demeure automatique. Liste visible : PONS, BRL-SL, Creole ; modèle FSP non disponible retiré du menu.
 
 Option 1SA faible masquée par feature flag, conservée dans le code ; nouvelles salles en 1SA normal.
+
+Candidate UI responsive : accueil compact avec clavier à la demande ; salon en 2 colonnes et lancement mobile accessible ; table fluide, options dans un menu natif, boutons d’enchères ≥44px, statistiques par couleur sous DDS sur périphérique étroit. Recette isolée 135 cas / 5 formats, transport simulé. PLAY classique et backend inchangés.

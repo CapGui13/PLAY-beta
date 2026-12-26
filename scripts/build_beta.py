@@ -18,10 +18,10 @@ for name in ['app.js','session-storage.js','network-guard.js']:
  p.write_text(s)
 shutil.copy2(Path(__file__).parent/'beta-storage.js',out/'beta-storage.js')
 p=out/'index.html';s=p.read_text();old='<script defer src="bidding-rules.js"></script>';assert s.count(old)==1;s=s.replace(old,'<script defer src="beta-storage.js"></script>\n'+old)
-s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('<h1>Table d\'enchères</h1>', '<h1>PLAY BÊTA — Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Créez une nouvelle salle de test.</p>')
+s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('>PLAY</div>', '>PLAY BÊTA</div>', 1).replace('<h1>Table d\'enchères</h1>', '<h1>Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Nouvelle salle de test.</p>')
 p.write_text(s)
 p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
-p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v9-hide-short-nt';",s,count=1);assert n==1
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v10-responsive-ui';",s,count=1);assert n==1
 s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
 # Never inspect/navigate other same-origin windows, even for an update.
 start=s.index('            // Rattrapage d\'une page');end=s.index('        })()',start);s=s[:start]+s[end:]
