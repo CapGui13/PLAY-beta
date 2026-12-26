@@ -2,7 +2,7 @@
 
 Bêta isolée de PLAY avec Creole (profil interne GIB-BBO), destinée aux essais live.
 
-Source immuable : [CapGui13/play, PR #13](https://github.com/CapGui13/play/pull/13), commit `4a7a222bb8837745ba9bc14123c0d0b4ca0a1612`. PLAY classique reste inchangé.
+Source immuable : [CapGui13/play, révision v12](https://github.com/CapGui13/play/commit/0c4c7d68ac103ace29d9950dfda5dd87e9767323), commit `0c4c7d68ac103ace29d9950dfda5dd87e9767323`. PLAY classique reste inchangé.
 
 - Creole automatique est le moteur par défaut ; seuls PONS, BRL-SL et Creole sont proposés dans le menu.
 - Préchargement local (~65 Mio) en arrière-plan dès l'accueil, activé par défaut sur ordinateur et mobile. Le joueur peut le désactiver ; les connexions Save-Data / 2G n'initient pas de gros téléchargement. Cache IndexedDB vérifié et indépendant des caches PWA. Serveur Railway tant que le moteur local n'est pas prêt, puis calcul local à l'annonce robot suivante, même au milieu de la donne. Une requête serveur en cours n'est pas interrompue. Le mode serveur explicite n’est plus proposé dans le menu normal.
@@ -17,3 +17,5 @@ Interface : un seul choix Creole ; préférences techniques uniquement dans le d
 Option 1SA faible masquée par feature flag, conservée dans le code ; nouvelles salles en 1SA normal.
 
 Interface v11 : classique v9 par défaut, bouton Classique ⇄ Refonte dans accueil, salon et table. La préférence locale est mémorisée dans le namespace bêta; aucune recharge ni réinitialisation de la partie. Retour possible à l'interface classique à tout moment. Recette : 135 cas refonte, 50 scénarios de bascule sur 5 tailles, transport simulé.
+
+Refonte v12 : menu sous les mains sur écran large, sous la table sur mobile ; chat rétractable indépendamment, sans recouvrement des enchères. Retour à l'interface classique conservé, moteur et backend inchangés.
