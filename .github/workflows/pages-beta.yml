@@ -22,18 +22,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: d885ae9144f7dc7211313149e544650089d6666a
+          ref: 77d3443228a04aaa419278c33d22bdb77608a7f0
           path: source
           persist-credentials: false
       - name: Vérifier et isoler la version bêta
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = d885ae9144f7dc7211313149e544650089d6666a
+          test "$(git -C source rev-parse HEAD)" = 77d3443228a04aaa419278c33d22bdb77608a7f0
           node scripts/test_storage.cjs
           node source/tests/creole-server-adapter.mjs
           node source/tests/test-creole-auto-early-tap.cjs
           node source/tests/test-creole-auto-handover.cjs
+          node source/tests/test-creole-quiet-ui.cjs
           python scripts/build_beta.py source _site
           node --check _site/app.js
           node --check _site/sw.js
