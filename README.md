@@ -23,3 +23,4 @@ Interface v13 : classique imposée (même après une ancienne préférence refon
 V14 candidate : Créole SEF V107 pour les nouvelles donnes live solo (trois robots). Même modèle natif, une décision par robot ; conventions validées, jugement naturel conservé dans les suites non certifiées, conflits identifiés bloqués. Profil bêta activé uniquement lors de l'empaquetage V14 ; serveur doit annoncer la capacité SEF. Les autres moteurs et PLAY normal sont inchangés. Reprise des anciennes donnes sans journal : Créole natif jusqu'à la donne suivante.
 
 V15 : noms visibles Pons, BRL, Creole SEF en solo live éligible (Creole sinon). Les identifiants, les réglages et le moteur sont inchangés.
+Alertes V15 : petit A sur les enchères conventionnelles reconnues dans le profil SEF, ouvrant une explication publique de l’accord, jamais des cartes détenues. Aucun changement de décisions ni de requêtes. Les séquences non identifiées ne sont pas alertées.
