@@ -2,7 +2,7 @@
 
 Bêta isolée de PLAY avec Creole (profil interne GIB-BBO), destinée aux essais live.
 
-Source immuable : [CapGui13/play, PR #8](https://github.com/CapGui13/play/pull/8), commit `77d3443228a04aaa419278c33d22bdb77608a7f0`. PLAY classique reste inchangé.
+Source immuable : [CapGui13/play, PR #8](https://github.com/CapGui13/play/pull/8), commit `5eea86694c2e7999a5981d5126341775285ed4e5`. PLAY classique reste inchangé.
 
 - Creole automatique devient le défaut des nouvelles installations ; les choix explicites PONS, BRL, Creole local et serveur sont conservés.
 - Préchargement local (~65 Mio) en arrière-plan dès l'accueil, activé par défaut sur ordinateur et mobile. Le joueur peut le désactiver ; les connexions Save-Data / 2G n'initient pas de gros téléchargement. Cache IndexedDB vérifié et indépendant des caches PWA. Serveur Railway tant que le moteur local n'est pas prêt, puis calcul local à l'annonce robot suivante, même au milieu de la donne. Une requête serveur en cours n'est pas interrompue. Le mode serveur ne télécharge rien.
@@ -12,4 +12,4 @@ Source immuable : [CapGui13/play, PR #8](https://github.com/CapGui13/play/pull/8
 
 - Correctif du clic anticipé sur l’accueil : le téléchargement démarre même si la vérification initiale du cache est encore en cours.
 
-Interface : un seul choix Creole ; préférences de cache et progression dans Options de connexion repliées ; fermeture du diagnostic par croix ou Échap. Le choix de backend demeure automatique.
+Interface : un seul choix Creole ; préférences techniques uniquement dans le diagnostic explicitement ouvert ; fermeture du diagnostic par croix ou Échap. Le choix de backend demeure automatique. Liste visible : PONS, BRL-SL, Creole ; modèle FSP non disponible retiré du menu.
