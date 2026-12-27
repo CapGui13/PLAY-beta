@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Package the immutable PLAY candidate into a separate same-origin GitHub Pages app."""
-import json,re,shutil,sys
+import json,re,shutil,sys,subprocess
 from pathlib import Path
 src=Path(sys.argv[1]).resolve();out=Path(sys.argv[2]).resolve();out.mkdir(parents=True,exist_ok=True)
+subprocess.run([sys.executable,str(src/'tests/build_brl_rl_weights.py'),'--verify',str(src/'brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin')],check=True)
 for p in src.iterdir():
  if p.name in {'.git','.github','tests','_site','bidding-engine.js','admin','diag','donnes_export'}or p.suffix=='.md':continue
  dest=out/p.name
@@ -12,6 +13,8 @@ for p in src.iterdir():
 for name in ['app.js','session-storage.js','network-guard.js']:
  p=out/name;s=p.read_text();s=re.sub(r'\blocalStorage\b','playBetaLocalStorage',s);s=re.sub(r'\bsessionStorage\b','playBetaSessionStorage',s)
  if name=='app.js':
+  brlflag='const BRL_RL_BETA_BUILD = false;'
+  assert s.count(brlflag)==1;s=s.replace(brlflag,'const BRL_RL_BETA_BUILD = true;')
   flag='const CREOLE_SEF_BETA_BUILD = false;'
   assert s.count(flag)==1;s=s.replace(flag,'const CREOLE_SEF_BETA_BUILD = true;')
   old="if (document.body.classList.contains('on-landing-screen') && ([PLAY_RECENT_ROOMS_KEY, HOST_GAME_STATE_INDEX_KEY].includes(event.key) || String(event.key||'').startsWith(HOST_ROOM_PREFIX) || String(event.key||'').startsWith(HOST_ROOM_META_PREFIX))) checkForResumableHostSession();"
@@ -23,7 +26,8 @@ p=out/'index.html';s=p.read_text();old='<script defer src="bidding-rules.js"></s
 s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('<h1>Table d\'enchères</h1>', '<h1>PLAY BÊTA — Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Créez une nouvelle salle de test.</p>')
 p.write_text(s)
 p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
-p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v16-sef-all-live';",s,count=1);assert n==1
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v17-brl-rl-candidate';",s,count=1);assert n==1
+assert s.count('const BRL_RL_BETA_SW = false;')==1;s=s.replace('const BRL_RL_BETA_SW = false;','const BRL_RL_BETA_SW = true;')
 s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
 # Never inspect/navigate other same-origin windows, even for an update.
 start=s.index('            // Rattrapage d\'une page');end=s.index('        })()',start);s=s[:start]+s[end:]

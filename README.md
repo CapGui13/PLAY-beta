@@ -26,3 +26,5 @@ V15 : noms visibles Pons, BRL, Creole SEF en solo live éligible (Creole sinon).
 Alertes V15 : petit A sur les enchères conventionnelles reconnues dans le profil SEF, ouvrant une explication publique de l’accord, jamais des cartes détenues. Aucun changement de décisions ni de requêtes. Les séquences non identifiées ne sont pas alertées.
 
 V16 candidate : unique Creole SEF en live de 1 à 4 robots. Sans repli silencieux ni effacement des anciennes séquences non vérifiables. Au plus deux donnes suivantes calculées localement si le cache est prêt et la table à quatre robots ; jamais de demande Railway spéculative. Correction V110 limitée au frein 3♠ après saut faible, autres accords inchangés.
+
+V17 candidate : BRL (SL) est conservé tel quel, BRL-RL ajouté comme choix distinct. Modèle Apache-2.0 14,7 Mo converti statiquement à la construction, vérifié SHA256, distribué depuis Pages et mis en cache IndexedDB à la demande. Les nouvelles salles enregistrent leur moteur local ; aucune migration silencieuse d'une ancienne préférence. Les garde-fous G2 restent séparés. Creole SEF et Pons inchangés.
