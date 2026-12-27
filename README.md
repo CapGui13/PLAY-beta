@@ -24,3 +24,5 @@ V14 candidate : Créole SEF V107 pour les nouvelles donnes live solo (trois robo
 
 V15 : noms visibles Pons, BRL, Creole SEF en solo live éligible (Creole sinon). Les identifiants, les réglages et le moteur sont inchangés.
 Alertes V15 : petit A sur les enchères conventionnelles reconnues dans le profil SEF, ouvrant une explication publique de l’accord, jamais des cartes détenues. Aucun changement de décisions ni de requêtes. Les séquences non identifiées ne sont pas alertées.
+
+V16 candidate : unique Creole SEF en live de 1 à 4 robots. Sans repli silencieux ni effacement des anciennes séquences non vérifiables. Au plus deux donnes suivantes calculées localement si le cache est prêt et la table à quatre robots ; jamais de demande Railway spéculative. Correction V110 limitée au frein 3♠ après saut faible, autres accords inchangés.
