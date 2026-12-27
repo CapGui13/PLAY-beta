@@ -25,10 +25,13 @@ shutil.copy2(Path(__file__).parent/'beta-storage.js',out/'beta-storage.js')
 p=out/'index.html';s=p.read_text();old='<script defer src="bidding-rules.js"></script>';assert s.count(old)==1;s=s.replace(old,'<script defer src="beta-storage.js"></script>\n'+old)
 s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('<h1>Table d\'enchères</h1>', '<h1>PLAY BÊTA — Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Créez une nouvelle salle de test.</p>')
 p.write_text(s)
+p=out/'solo.html';solo=p.read_text();assert 'beta-storage.js' in solo and 'solo-mode.js' in solo and 'solo-guard.js' in solo
+solo=re.sub(r'<title>[^<]+</title>','<title>PLAY BÊTA — Solo local</title><meta name="robots" content="noindex, nofollow">',solo,count=1)
+p.write_text(solo)
 p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
-p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v19-cloud-save-loop';",s,count=1);assert n==1
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v20-solo-no-redis';",s,count=1);assert n==1
 assert s.count('const BRL_RL_BETA_SW = false;')==1;s=s.replace('const BRL_RL_BETA_SW = false;','const BRL_RL_BETA_SW = true;')
-s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
+s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',\n    './solo.html',\n    './solo-guard.js',\n    './solo-mode.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
 # Never inspect/navigate other same-origin windows, even for an update.
 start=s.index('            // Rattrapage d\'une page');end=s.index('        })()',start);s=s[:start]+s[end:]
 s=s.replace('await caches.match(request);','await (await caches.open(CACHE_NAME)).match(request);').replace('await caches.match(request, { ignoreSearch: isSameOrigin });','await (await caches.open(CACHE_NAME)).match(request, { ignoreSearch: isSameOrigin });')
