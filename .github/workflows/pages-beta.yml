@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: 65cbff71076c5873ac9ccf3144a950928767b20b
+          ref: dd0e218c2edcd3b7c2fb1ce572bdced00251a046
           path: source
           persist-credentials: false
       - name: Cache du poids BRL-RL vérifié (14,7 Mo)
@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = 65cbff71076c5873ac9ccf3144a950928767b20b
+          test "$(git -C source rev-parse HEAD)" = dd0e218c2edcd3b7c2fb1ce572bdced00251a046
           node scripts/test_storage.cjs
           node source/tests/creole-server-adapter.mjs
           node source/tests/test-creole-auto-early-tap.cjs
@@ -65,6 +65,8 @@ jobs:
           node --test source/tests/sef-all-live.test.mjs source/tests/sef-local-precalc.test.mjs
           node source/tests/test-sef-all-live-app.mjs
           node source/tests/test-sef-local-precalc-app.mjs
+          node source/tests/test-sef-kibbitz-cadence.mjs
+          node source/tests/test-local-kibbitz-start.mjs
           node source/tests/test-v110-weak-jump-brake.mjs
           python scripts/build_beta.py source _site
           python source/tests/build_brl_rl_weights.py --verify _site/brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin
