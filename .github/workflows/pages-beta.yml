@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: dd0e218c2edcd3b7c2fb1ce572bdced00251a046
+          ref: 45b9b4e62b96581a95e8bd665090f7152ae36f5d
           path: source
           persist-credentials: false
       - name: Cache du poids BRL-RL vérifié (14,7 Mo)
@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = dd0e218c2edcd3b7c2fb1ce572bdced00251a046
+          test "$(git -C source rev-parse HEAD)" = 45b9b4e62b96581a95e8bd665090f7152ae36f5d
           node scripts/test_storage.cjs
           node source/tests/creole-server-adapter.mjs
           node source/tests/test-creole-auto-early-tap.cjs
@@ -71,6 +71,7 @@ jobs:
           python scripts/build_beta.py source _site
           python source/tests/build_brl_rl_weights.py --verify _site/brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin
           node --check _site/brl/brl-engine.js
+          node source/tests/test-cloud-save-noop-loop.cjs _site/app.js
           node --check _site/app.js
           node --check _site/sw.js
           node --check _site/creole/v1/server-adapter.mjs
