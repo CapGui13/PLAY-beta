@@ -29,7 +29,7 @@ p=out/'solo.html';solo=p.read_text();assert 'beta-storage.js' in solo and 'solo-
 solo=re.sub(r'<title>[^<]+</title>','<title>PLAY BÊTA — Solo local</title><meta name="robots" content="noindex, nofollow">',solo,count=1)
 p.write_text(solo)
 p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
-p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v21-direct-fallback';",s,count=1);assert n==1
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v22-mobile-pulse';",s,count=1);assert n==1
 assert s.count('const BRL_RL_BETA_SW = false;')==1;s=s.replace('const BRL_RL_BETA_SW = false;','const BRL_RL_BETA_SW = true;')
 s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',\n    './solo.html',\n    './solo-guard.js',\n    './solo-mode.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
 # Never inspect/navigate other same-origin windows, even for an update.
