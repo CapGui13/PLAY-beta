@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: ca3862dd3132b1281d353fd57eb2730afddf193d
+          ref: 1477f1225d944b8d187ad258211f91f6b00038e8
           path: source
           persist-credentials: false
       - name: Cache du poids BRL-RL vérifié (14,7 Mo)
@@ -53,8 +53,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = ca3862dd3132b1281d353fd57eb2730afddf193d
+          test "$(git -C source rev-parse HEAD)" = 1477f1225d944b8d187ad258211f91f6b00038e8
           node scripts/test_storage.cjs
+          node source/tests/direct-fallback-gate.cjs
           node source/tests/creole-server-adapter.mjs
           node source/tests/test-creole-auto-early-tap.cjs
           node source/tests/test-creole-auto-handover.cjs
