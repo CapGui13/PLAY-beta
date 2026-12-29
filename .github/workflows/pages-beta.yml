@@ -1,4 +1,4 @@
-name: Publier PLAY-beta isolé sur GitHub Pages
+name: Retrait de PLAY2 — publication sans application bêta
 on:
   push:
     branches: [main]
@@ -18,109 +18,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Récupérer uniquement la révision bêta vérifiée de PLAY
-        uses: actions/checkout@v4
-        with:
-          repository: CapGui13/play
-          ref: b01a1f6d367c5beb61dfb95aa2a042d19c7d8d19
-          path: source
-          persist-credentials: false
-      - name: Cache du poids BRL-RL vérifié (14,7 Mo)
-        uses: actions/cache@v4
-        with:
-          path: .brl-model-cache/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin
-          key: brl-rl-f32-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451
-      - name: Matérialiser le poids BRL-RL immuable (aucun pickle exécuté)
-        shell: bash
+      - name: Préparer uniquement la page 404 et le worker de retrait
         run: |
           set -euo pipefail
-          model=".brl-model-cache/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin"
-          converter="source/tests/build_brl_rl_weights.py"
-          mkdir -p .brl-model-cache
-          if [ -f "$model" ] && ! python "$converter" --verify "$model"; then
-            rm -f "$model"
-          fi
-          if [ ! -f "$model" ]; then
-            tmp="$(mktemp)"
-            trap 'rm -f "$tmp"' EXIT
-            curl --fail --location --retry 2 --max-time 120 \
-              'https://raw.githubusercontent.com/harukaki/brl/fdd958ff8adcb44844d70ea2e233bed18d5a7b70/bridge_models/model-pretrained-rl.pkl' -o "$tmp"
-            python "$converter" "$tmp" "$model"
-          fi
-          python "$converter" --verify "$model"
-          install -m 0644 "$model" "source/brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin"
-      - name: Cache BRL-SL immuable (14,7 Mo)
-        uses: actions/cache@v4
-        with:
-          path: .brl-model-cache/sl-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f.bin
-          key: brl-sl-f32-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f
-      - name: Matérialiser le poids BRL-SL vérifié (même origine que PLAY2)
-        shell: bash
-        run: |
-          set -euo pipefail
-          model=".brl-model-cache/sl-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f.bin"
-          sha="96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f"
-          mkdir -p .brl-model-cache
-          if [ ! -f "$model" ] || ! printf '%s  %s\n' "$sha" "$model" | sha256sum -c -; then
-            tmp="$(mktemp)"
-            trap 'rm -f "$tmp"' EXIT
-            curl --fail --location --retry 2 --max-time 120 \
-              'https://raw.githubusercontent.com/brannondorsey/nickel-bridge/27c8e0ff8947c1635dfea4c1b1a9e80a791b2840/packages/ai/models/sl.bin' -o "$tmp"
-            printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
-            install -m 0644 "$tmp" "$model"
-          fi
-          install -m 0644 "$model" "source/brl/$(basename "$model")"
-      - name: Vérifier et isoler la version bêta
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = b01a1f6d367c5beb61dfb95aa2a042d19c7d8d19
-          node scripts/test_storage.cjs
-          node source/tests/direct-fallback-gate.cjs
-          node source/tests/regression-gate.js
-          node source/tests/test-brl-public-alerts.cjs
-          node source/tests/test-brl-sl-public-alerts.cjs
-          node source/tests/test-robot-recovery.cjs
-          node source/tests/creole-server-adapter.mjs
-          node source/tests/test-creole-auto-early-tap.cjs
-          node source/tests/test-creole-auto-handover.cjs
-          node source/tests/test-creole-quiet-ui.cjs
-          node source/tests/test-short-nt-hidden.cjs
-          node --test source/tests/sef-board-coordinator.test.mjs
-          node source/tests/test-creole-public-alerts.cjs
-          node --test source/tests/sef-all-live.test.mjs source/tests/sef-local-precalc.test.mjs
-          node source/tests/test-sef-all-live-app.mjs
-          node source/tests/test-sef-local-precalc-app.mjs
-          node source/tests/test-sef-kibbitz-cadence.mjs
-          node source/tests/test-local-kibbitz-start.mjs
-          node source/tests/test-v110-weak-jump-brake.mjs
-          python scripts/build_beta.py source _site
-          python source/tests/build_brl_rl_weights.py --verify _site/brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin
-          node --check _site/brl/brl-engine.js
-          node source/tests/test-cloud-save-noop-loop.cjs _site/app.js
-          node --check _site/app.js
-          node --check _site/solo-mode.js
-          node --check _site/solo-guard.js
-          node source/tests/solo-artifact-gate.cjs _site beta
-          node source/tests/test-stable-beta-menu.cjs _site
-          node source/tests/test-brl-sl-preload-artifact.cjs _site
-          node source/tests/test-auction-next-row.cjs
-          node source/tests/test-mobile-wake-policy.cjs
-          node source/tests/test-mobile-board-framing.cjs
-          node source/tests/wake-lock-gate.js
+          mkdir -p _site
+          cp retirement/404.html retirement/sw.js _site/
           node --check _site/sw.js
-          node --check _site/creole/v1/server-adapter.mjs
-          node --check _site/creole/v1/asset-cache.mjs
-          node --check _site/creole/v1/cache-preload-worker.mjs
-          node --check _site/creole/v1/creole-worker.mjs
-          echo '4b884c203b0fa48d057be3332c65513ff85aa3c5bddd6946acc0fab7ecda001d  _site/creole/v1/node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm' | sha256sum -c -
-          node --check _site/beta-storage.js
-          TMP="$(mktemp -d)"
-          npm pack peerjs@1.5.4 --ignore-scripts --pack-destination "$TMP"
-          mkdir -p _site/vendor
-          tar -xOf "$TMP/peerjs-1.5.4.tgz" package/dist/peerjs.min.js >_site/vendor/peerjs.min.js
-          tar -xOf "$TMP/peerjs-1.5.4.tgz" package/LICENSE >_site/vendor/peerjs-LICENSE.txt
-          node source/tests/deploy-artifact-gate.js "$GITHUB_WORKSPACE/_site"
+          test "$(find _site -type f | wc -l)" -eq 2
+          test ! -e _site/index.html
+          test ! -e _site/app.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
@@ -133,6 +39,5 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Publier uniquement PLAY-beta
-        id: deployment
+      - id: deployment
         uses: actions/deploy-pages@v4
