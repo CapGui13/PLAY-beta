@@ -21,6 +21,11 @@ for name in ['app.js','session-storage.js','network-guard.js']:
   new="const physicalKey = String(event.key || '');\n        if (!physicalKey.startsWith(PLAY_BETA_STORAGE_PREFIX)) return;\n        const betaKey = physicalKey.slice(PLAY_BETA_STORAGE_PREFIX.length);\n        if (document.body.classList.contains('on-landing-screen') && ([PLAY_RECENT_ROOMS_KEY, HOST_GAME_STATE_INDEX_KEY].includes(betaKey) || betaKey.startsWith(HOST_ROOM_PREFIX) || betaKey.startsWith(HOST_ROOM_META_PREFIX))) checkForResumableHostSession();"
   assert s.count(old)==1;s=s.replace(old,new)
  p.write_text(s)
+# Both public addresses must produce the exact same beta-only direct PeerJS ID.
+# Retain the established local/session storage and model-cache identifiers.
+p=out/'peer-connection.js';s=p.read_text();old=r'/(?:^|\/)PLAY-beta(?:\/|$)/i';new=r'/(?:^|\/)(?:PLAY-beta|play2)(?:\/|$)/i'
+assert s.count(old)+s.count(new)==1
+if old in s:p.write_text(s.replace(old,new))
 shutil.copy2(Path(__file__).parent/'beta-storage.js',out/'beta-storage.js')
 p=out/'index.html';s=p.read_text();old='<script defer src="bidding-rules.js"></script>';assert s.count(old)==1;s=s.replace(old,'<script defer src="beta-storage.js"></script>\n'+old)
 s=s.replace('<title>Table d\'enchères — Bridge à distance</title>', '<title>PLAY BÊTA — Enchères</title>\n<meta name="robots" content="noindex, nofollow">').replace('content="Enchères">','content="PLAY Bêta">').replace('<h1>Table d\'enchères</h1>', '<h1>PLAY BÊTA — Table d\'enchères</h1>\n            <p class="tagline">Environnement de test distinct • Créez une nouvelle salle de test.</p>')
