@@ -34,3 +34,5 @@ V18 : BRL-RL par défaut pour les nouveaux profils, quatrième choix après Pons
 V21 : secours P2P automatique à huit chiffres si la réservation échoue par panne HTTP 502/503/504 ou réseau (pas de contournement de limitation volontaire). Namespace PeerJS direct bêta distinct, stockage local isolé, fonctions live et moteurs conservés, mode différé indisponible pendant le secours. Source immuable `7bb100cdd266e066fa43efdc01c73b2f2d6ea0df`. Recette locale : deux contextes Chrome, enchères et reprise locale, vrai moteur BRL-RL, signalisation simulée. Réseau réel et iPhone à confirmer.
 
 V22 : présentation mobile de la salle directe, sélecteur moteur sans débordement, pulsation du joueur actif sans recréation de cellules identiques ni variation de bordures. Pas de modification des règles ou moteurs.
+
+V23 (candidat) : réservation V2 et reprises réseau identiques au normal, import PBN borné, alertes publiques BRL-RL prudentes. L’adresse /play2/ et l’ancien lien /PLAY-beta/ gardent le même espace bêta ; modèles et modes de jeu inchangés. Validation du navigateur local, réseau physique à confirmer.
