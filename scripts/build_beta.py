@@ -15,6 +15,8 @@ for name in ['app.js','session-storage.js','network-guard.js']:
  if name=='app.js':
   brlflag='const BRL_RL_BETA_BUILD = false;'
   assert s.count(brlflag)==1;s=s.replace(brlflag,'const BRL_RL_BETA_BUILD = true;')
+  stableflag='const PLAY_BETA_SL_ONLY_MENU = false;'
+  assert s.count(stableflag)==1;s=s.replace(stableflag,'const PLAY_BETA_SL_ONLY_MENU = true;')
   flag='const CREOLE_SEF_BETA_BUILD = false;'
   assert s.count(flag)==1;s=s.replace(flag,'const CREOLE_SEF_BETA_BUILD = true;')
   old="if (document.body.classList.contains('on-landing-screen') && ([PLAY_RECENT_ROOMS_KEY, HOST_GAME_STATE_INDEX_KEY].includes(event.key) || String(event.key||'').startsWith(HOST_ROOM_PREFIX) || String(event.key||'').startsWith(HOST_ROOM_META_PREFIX))) checkForResumableHostSession();"
@@ -33,8 +35,16 @@ p.write_text(s)
 p=out/'solo.html';solo=p.read_text();assert 'beta-storage.js' in solo and 'solo-mode.js' in solo and 'solo-guard.js' in solo
 solo=re.sub(r'<title>[^<]+</title>','<title>PLAY BÊTA — Solo local</title><meta name="robots" content="noindex, nofollow">',solo,count=1)
 p.write_text(solo)
+# Never render the retired choices even before the app scripts execute.
+for name in ['index.html','solo.html']:
+ p=out/name;s=p.read_text()
+ s,n=re.subn(r'\s*<option value="(?:creole-auto|brl-rl)"[^>]*>[^<]*</option>','',s);assert n==2
+ old='<option value="brl-sl">BRL</option>';assert s.count(old)==1
+ s=s.replace(old,'<option value="brl-sl" selected>BRL-SL (WBridge5)</option>')
+ s=s.replace('MOTEURS ROBOTS : Pons, BRL, Creole SEF','MOTEURS ROBOTS : Pons, BRL-SL (WBridge5)')
+ p.write_text(s)
 p=out/'manifest.json';m=json.loads(p.read_text());m['name']='PLAY Bêta — Enchères';m['short_name']='PLAY Bêta';m['id']='./';p.write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
-p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v23-network-alerts';",s,count=1);assert n==1
+p=out/'sw.js';s=p.read_text();s,n=re.subn(r"const CACHE_NAME = '[^']+';","const CACHE_NAME = 'play-beta-v24-brl-sl-menu';",s,count=1);assert n==1
 assert s.count('const BRL_RL_BETA_SW = false;')==1;s=s.replace('const BRL_RL_BETA_SW = false;','const BRL_RL_BETA_SW = true;')
 s=s.replace("'./app.js',","'./app.js',\n    './beta-storage.js',\n    './solo.html',\n    './solo-guard.js',\n    './solo-mode.js',",1).replace('.filter((name) => name !== CACHE_NAME)',".filter((name) => name.startsWith('play-beta-') && name !== CACHE_NAME)")
 # Never inspect/navigate other same-origin windows, even for an update.
