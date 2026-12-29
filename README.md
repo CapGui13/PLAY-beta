@@ -40,3 +40,12 @@ V23 (candidat) : réservation V2 et reprises réseau identiques au normal, impor
 V24 : BRL-SL (WBridge5) sélectionné par défaut à chaque ouverture et création de salle. Seuls Pons et BRL-SL sont proposés, y compris en solo. Les modèles expérimentaux, leurs alertes et les anciennes salles épinglées demeurent disponibles pour une reprise fidèle, pas pour une nouvelle sélection. La ligne suivante du relevé s'affiche dès le début du nouveau tour ; sur téléphone/tablette le maintien de l'écran est activé par défaut (préférence manuelle préservée), sur ordinateur le bouton est masqué et aucune demande de verrouillage n'est envoyée. Tests locaux sur quatre donneurs, neuf anciennes préférences, 24 configurations appareil/préférence, et deux contextes Chromium avec vrais poids SL et transport simulé ; pas d'appel de production.
 
 V25 : au changement de donne, cadrage mobile sur le liseré des mains au lieu des options, juste sous le bord utile/safe area, sans réserver la hauteur du raccourci Chat transparent. Repositionnement périmé ignoré, aucun changement de scroll desktop. Recette deux contextes Chromium à 375×627 avec poids SL réels, transport simulé : haut de main 4,2px, bas des options −1,8px, indicateur 580,2px dans viewport 627px. Le registre de convergence `CHECKLIST_VERSION_FINALE.md` se trouve dans la source, et suit tous les correctifs à conserver et les validations restantes.
+
+### V26 — alertes BRL-SL et chargement anticipé
+Le moteur BRL-SL (WBridge5) reste sélectionné par défaut et conserve ses poids et
+ses décisions actuelles. Les alertes publiques reposent sur des essais spécifiques
+à SL. Les poids immuables sont servis depuis l'origine de PLAY2, téléchargés
+discrètement dès l'accueil et mémorisés après vérification SHA-256 ; invités,
+Pons et réseaux contraints n'enclenchent pas ce préchargement. Le diagnostic local
+indique le numéro du code et celui de la page, sans imposer de rafraîchissement.
+Blackwood 5 clés : étude isolée, **non intégrée** à V26.
