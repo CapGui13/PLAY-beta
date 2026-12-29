@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: 151940d230a355082c647055c720694e1a4d24cc
+          ref: c65b1ff913d141986cdba1a1f2c001762c66e6b6
           path: source
           persist-credentials: false
       - name: Cache du poids BRL-RL vérifié (14,7 Mo)
@@ -49,15 +49,37 @@ jobs:
           fi
           python "$converter" --verify "$model"
           install -m 0644 "$model" "source/brl/rl-2c470d9332c0a3949ff3dab5f5c658abc2caf3458e8a25129a124fbabfc55451.bin"
+      - name: Cache BRL-SL immuable (14,7 Mo)
+        uses: actions/cache@v4
+        with:
+          path: .brl-model-cache/sl-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f.bin
+          key: brl-sl-f32-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f
+      - name: Matérialiser le poids BRL-SL vérifié (même origine que PLAY2)
+        shell: bash
+        run: |
+          set -euo pipefail
+          model=".brl-model-cache/sl-96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f.bin"
+          sha="96cc4c3c993d168657e216b8b3bf3ebb681493b965dd6c908ecdee14d45b375f"
+          mkdir -p .brl-model-cache
+          if [ ! -f "$model" ] || ! printf '%s  %s\n' "$sha" "$model" | sha256sum -c -; then
+            tmp="$(mktemp)"
+            trap 'rm -f "$tmp"' EXIT
+            curl --fail --location --retry 2 --max-time 120 \
+              'https://raw.githubusercontent.com/brannondorsey/nickel-bridge/27c8e0ff8947c1635dfea4c1b1a9e80a791b2840/packages/ai/models/sl.bin' -o "$tmp"
+            printf '%s  %s\n' "$sha" "$tmp" | sha256sum -c -
+            install -m 0644 "$tmp" "$model"
+          fi
+          install -m 0644 "$model" "source/brl/$(basename "$model")"
       - name: Vérifier et isoler la version bêta
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = 151940d230a355082c647055c720694e1a4d24cc
+          test "$(git -C source rev-parse HEAD)" = c65b1ff913d141986cdba1a1f2c001762c66e6b6
           node scripts/test_storage.cjs
           node source/tests/direct-fallback-gate.cjs
           node source/tests/regression-gate.js
           node source/tests/test-brl-public-alerts.cjs
+          node source/tests/test-brl-sl-public-alerts.cjs
           node source/tests/creole-server-adapter.mjs
           node source/tests/test-creole-auto-early-tap.cjs
           node source/tests/test-creole-auto-handover.cjs
@@ -80,6 +102,7 @@ jobs:
           node --check _site/solo-guard.js
           node source/tests/solo-artifact-gate.cjs _site beta
           node source/tests/test-stable-beta-menu.cjs _site
+          node source/tests/test-brl-sl-preload-artifact.cjs _site
           node source/tests/test-auction-next-row.cjs
           node source/tests/test-mobile-wake-policy.cjs
           node source/tests/test-mobile-board-framing.cjs
