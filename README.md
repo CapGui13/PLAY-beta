@@ -49,3 +49,9 @@ discrètement dès l'accueil et mémorisés après vérification SHA-256 ; invit
 Pons et réseaux contraints n'enclenchent pas ce préchargement. Le diagnostic local
 indique le numéro du code et celui de la page, sans imposer de rafraîchissement.
 Blackwood 5 clés : étude isolée, **non intégrée** à V26.
+
+### V27 — reprise explicite des erreurs robots
+Vérifie l'identité de la donne et le préfixe exact des annonces avant toute
+réponse asynchrone. Pas de Passe de remplacement en cas d'erreur ; un bouton
+Réessayer est proposé, et le reste d'une séance peut continuer. Décision bornée,
+résultats périmés ignorés, pré-calcul et modes anciens conservés.
