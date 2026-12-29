@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: CapGui13/play
-          ref: 1e6f895f41df929da0c793ff8d3e4713e64d37fb
+          ref: a67fa47773ea61a367a7d31d9c5b64f862e6ec86
           path: source
           persist-credentials: false
       - name: Cache du poids BRL-RL vérifié (14,7 Mo)
@@ -53,7 +53,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git -C source rev-parse HEAD)" = 1e6f895f41df929da0c793ff8d3e4713e64d37fb
+          test "$(git -C source rev-parse HEAD)" = a67fa47773ea61a367a7d31d9c5b64f862e6ec86
           node scripts/test_storage.cjs
           node source/tests/direct-fallback-gate.cjs
           node source/tests/regression-gate.js
@@ -79,6 +79,10 @@ jobs:
           node --check _site/solo-mode.js
           node --check _site/solo-guard.js
           node source/tests/solo-artifact-gate.cjs _site beta
+          node source/tests/test-stable-beta-menu.cjs _site
+          node source/tests/test-auction-next-row.cjs
+          node source/tests/test-mobile-wake-policy.cjs
+          node source/tests/wake-lock-gate.js
           node --check _site/sw.js
           node --check _site/creole/v1/server-adapter.mjs
           node --check _site/creole/v1/asset-cache.mjs
